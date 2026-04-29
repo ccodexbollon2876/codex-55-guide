@@ -1,0 +1,1381 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Codex 5.5 从入门到最佳实践</title>
+    <meta
+      name="description"
+      content="一份面向新手的 Codex 5.5 教学与实操网页：能力地图、最佳实践、案例、边界、扩展玩法和作业。"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f8faf8;
+        --bg-soft: #edf5f3;
+        --bg-ink: #111827;
+        --surface: #ffffff;
+        --surface-2: #f3f7f6;
+        --text: #172033;
+        --muted: #536174;
+        --line: #d7e0df;
+        --teal: #16a69a;
+        --blue: #3575df;
+        --gold: #c99400;
+        --rose: #df3f62;
+        --green: #209f55;
+        --ink: #111827;
+        --max: 1180px;
+        --radius: 8px;
+        --shadow: 0 22px 60px rgba(15, 23, 42, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.68;
+      }
+
+      img {
+        max-width: 100%;
+        display: block;
+      }
+
+      a {
+        color: var(--blue);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      code,
+      pre {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      }
+
+      .hero {
+        min-height: 76vh;
+        display: grid;
+        align-items: end;
+        position: relative;
+        overflow: hidden;
+        color: #f8fafc;
+        background: #111827;
+      }
+
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(90deg, rgba(17, 24, 39, 0.86), rgba(17, 24, 39, 0.46), rgba(17, 24, 39, 0.2)),
+          url("./assets/hero-codex-lab.png");
+        background-size: cover;
+        background-position: center;
+        transform: scale(1.01);
+      }
+
+      .hero-inner {
+        width: min(var(--max), calc(100% - 32px));
+        margin: 0 auto;
+        position: relative;
+        padding: 84px 0 54px;
+      }
+
+      .eyebrow {
+        margin: 0 0 14px;
+        color: #9fe8df;
+        font-size: 0.9rem;
+        font-weight: 800;
+      }
+
+      h1,
+      h2,
+      h3 {
+        line-height: 1.18;
+        margin: 0;
+        letter-spacing: 0;
+      }
+
+      h1 {
+        max-width: 760px;
+        font-size: 4.9rem;
+        font-weight: 900;
+      }
+
+      .hero-copy {
+        max-width: 760px;
+        margin: 22px 0 0;
+        font-size: 1.12rem;
+        color: #d8e3e3;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 28px;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 10px 16px;
+        border-radius: var(--radius);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+        font-weight: 800;
+        cursor: pointer;
+        transition: transform 160ms ease, background 160ms ease;
+      }
+
+      .button:hover {
+        transform: translateY(-1px);
+        text-decoration: none;
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      .button.primary {
+        background: var(--teal);
+        border-color: var(--teal);
+      }
+
+      .hero-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1px;
+        margin-top: 42px;
+        max-width: 860px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.18);
+      }
+
+      .hero-stat {
+        min-height: 112px;
+        padding: 18px;
+        background: rgba(17, 24, 39, 0.62);
+      }
+
+      .hero-stat strong {
+        display: block;
+        font-size: 1.5rem;
+        color: #fff;
+      }
+
+      .hero-stat span {
+        display: block;
+        margin-top: 6px;
+        color: #cad5d8;
+        font-size: 0.9rem;
+      }
+
+      .nav-wrap {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        border-bottom: 1px solid var(--line);
+        background: rgba(248, 250, 248, 0.94);
+        backdrop-filter: blur(14px);
+      }
+
+      .nav {
+        width: min(var(--max), calc(100% - 32px));
+        margin: 0 auto;
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 10px 0;
+      }
+
+      .nav a {
+        flex: 0 0 auto;
+        color: var(--muted);
+        font-weight: 800;
+        font-size: 0.9rem;
+        padding: 8px 10px;
+        border-radius: var(--radius);
+      }
+
+      .nav a.active,
+      .nav a:hover {
+        background: var(--ink);
+        color: #fff;
+        text-decoration: none;
+      }
+
+      main {
+        overflow: hidden;
+      }
+
+      .section {
+        padding: 74px 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .section.alt {
+        background: var(--bg-soft);
+      }
+
+      .section.ink {
+        background: var(--ink);
+        color: #f8fafc;
+      }
+
+      .container {
+        width: min(var(--max), calc(100% - 32px));
+        margin: 0 auto;
+      }
+
+      .section-head {
+        display: grid;
+        grid-template-columns: minmax(0, 0.92fr) minmax(280px, 0.48fr);
+        gap: 42px;
+        align-items: end;
+        margin-bottom: 34px;
+      }
+
+      .section-head h2 {
+        font-size: 3rem;
+      }
+
+      .section-head p {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .section.ink .section-head p,
+      .section.ink .muted {
+        color: #b7c4cb;
+      }
+
+      .label {
+        display: inline-block;
+        color: var(--teal);
+        font-size: 0.82rem;
+        font-weight: 900;
+        margin-bottom: 10px;
+      }
+
+      .lead {
+        font-size: 1.08rem;
+      }
+
+      .grid {
+        display: grid;
+        gap: 18px;
+      }
+
+      .grid.two {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .grid.three {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .grid.four {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 22px;
+      }
+
+      .section.ink .card {
+        background: #182233;
+        border-color: #2a3a51;
+      }
+
+      .card h3 {
+        font-size: 1.08rem;
+        margin-bottom: 10px;
+      }
+
+      .card p,
+      .card ul,
+      .card ol {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .card p + p,
+      .card ul + p,
+      .card p + ul,
+      .card p + ol {
+        margin-top: 12px;
+      }
+
+      .section.ink .card p,
+      .section.ink .card ul,
+      .section.ink .card ol {
+        color: #c5d1d8;
+      }
+
+      .accent-teal {
+        border-top: 5px solid var(--teal);
+      }
+
+      .accent-blue {
+        border-top: 5px solid var(--blue);
+      }
+
+      .accent-gold {
+        border-top: 5px solid var(--gold);
+      }
+
+      .accent-rose {
+        border-top: 5px solid var(--rose);
+      }
+
+      .accent-green {
+        border-top: 5px solid var(--green);
+      }
+
+      .figure {
+        margin: 28px 0 0;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+
+      .figure img {
+        width: 100%;
+      }
+
+      figcaption {
+        padding: 14px 18px;
+        color: var(--muted);
+        font-size: 0.92rem;
+        border-top: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.84);
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 760px;
+      }
+
+      th,
+      td {
+        text-align: left;
+        vertical-align: top;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      th {
+        color: var(--text);
+        background: #edf5f3;
+        font-size: 0.9rem;
+      }
+
+      td {
+        color: var(--muted);
+      }
+
+      tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .callout {
+        border-left: 5px solid var(--teal);
+        background: #eefaf7;
+        padding: 18px 20px;
+        border-radius: var(--radius);
+        color: #1b3f3d;
+      }
+
+      .callout strong {
+        color: #0e554e;
+      }
+
+      .steps {
+        counter-reset: step;
+        display: grid;
+        gap: 14px;
+      }
+
+      .step {
+        display: grid;
+        grid-template-columns: 48px minmax(0, 1fr);
+        gap: 16px;
+        align-items: start;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 18px;
+      }
+
+      .step::before {
+        counter-increment: step;
+        content: counter(step);
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        border-radius: var(--radius);
+        background: var(--ink);
+        color: #fff;
+        font-weight: 900;
+      }
+
+      .step h3 {
+        margin-bottom: 8px;
+      }
+
+      .step p {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .prompt-box {
+        position: relative;
+        background: #111827;
+        border-radius: var(--radius);
+        color: #dce6ee;
+        overflow: hidden;
+        border: 1px solid #27354a;
+      }
+
+      .prompt-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        min-height: 42px;
+        padding: 8px 12px;
+        background: #1f2937;
+        color: #bdc7d4;
+        font-size: 0.86rem;
+      }
+
+      .copy {
+        border: 1px solid #435168;
+        background: #111827;
+        color: #f8fafc;
+        border-radius: var(--radius);
+        padding: 6px 10px;
+        cursor: pointer;
+        font-weight: 800;
+      }
+
+      .copy:hover {
+        background: #243044;
+      }
+
+      pre {
+        margin: 0;
+        padding: 18px;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        font-size: 0.92rem;
+      }
+
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 16px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        min-height: 30px;
+        padding: 5px 10px;
+        border-radius: var(--radius);
+        background: #e8f1ef;
+        color: #25413f;
+        font-weight: 800;
+        font-size: 0.86rem;
+      }
+
+      .section.ink .pill {
+        background: #26364c;
+        color: #d9e8ed;
+      }
+
+      .timeline {
+        display: grid;
+        gap: 1px;
+        background: var(--line);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
+
+      .timeline-item {
+        display: grid;
+        grid-template-columns: 140px minmax(0, 1fr);
+        background: var(--surface);
+      }
+
+      .timeline-item strong {
+        padding: 18px;
+        background: #edf5f3;
+      }
+
+      .timeline-item div {
+        padding: 18px;
+        color: var(--muted);
+      }
+
+      details {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 16px 18px;
+      }
+
+      details + details {
+        margin-top: 10px;
+      }
+
+      summary {
+        cursor: pointer;
+        font-weight: 900;
+        color: var(--text);
+      }
+
+      details p,
+      details ul,
+      details ol {
+        color: var(--muted);
+      }
+
+      .source-list {
+        display: grid;
+        gap: 10px;
+        padding-left: 18px;
+      }
+
+      .source-list li {
+        color: var(--muted);
+      }
+
+      .footer {
+        padding: 36px 0;
+        background: #0f172a;
+        color: #cbd5e1;
+      }
+
+      .footer p {
+        margin: 0;
+      }
+
+      @media (max-width: 920px) {
+        h1 {
+          font-size: 3.4rem;
+        }
+
+        .section-head h2 {
+          font-size: 2.35rem;
+        }
+
+        .section-head,
+        .grid.two,
+        .grid.three,
+        .grid.four {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 640px) {
+        h1 {
+          font-size: 2.35rem;
+        }
+
+        .section-head h2 {
+          font-size: 1.8rem;
+        }
+
+        .hero-inner {
+          padding: 64px 0 34px;
+        }
+
+        .hero-stats {
+          grid-template-columns: 1fr;
+        }
+
+        .section {
+          padding: 54px 0;
+        }
+
+        .timeline-item {
+          grid-template-columns: 1fr;
+        }
+
+        .step {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        .button {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero" id="top">
+      <div class="hero-inner">
+        <p class="eyebrow">给 lolo 的 Codex 实战手册，更新日期：2026-04-29</p>
+        <h1>Codex 5.5 从小白到高效协作</h1>
+        <p class="hero-copy">
+          这里的“Codex 5.5”指的是 Codex 产品能力叠加 GPT-5.5 模型升级后的使用方式。你不需要先成为资深程序员，
+          但要学会把 Codex 当作会读项目、会改文件、会运行工具、会自检结果的工程搭档。
+        </p>
+        <div class="hero-actions" aria-label="快速入口">
+          <a class="button primary" href="#quickstart">开始实操</a>
+          <a class="button" href="#templates">复制模板</a>
+          <a class="button" href="#homework">查看作业</a>
+        </div>
+        <div class="hero-stats" aria-label="核心概览">
+          <div class="hero-stat">
+            <strong>4 件事</strong>
+            <span>目标、上下文、约束、完成标准，是好提示词的骨架。</span>
+          </div>
+          <div class="hero-stat">
+            <strong>5 个入口</strong>
+            <span>App、CLI、IDE、云任务、GitHub/PR，各自适合不同场景。</span>
+          </div>
+          <div class="hero-stat">
+            <strong>400K</strong>
+            <span>OpenAI 称 GPT-5.5 在 Codex 中提供 400K context window。</span>
+          </div>
+          <div class="hero-stat">
+            <strong>1 条原则</strong>
+            <span>不要只让它回答，让它执行、验证、汇报证据。</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="nav-wrap" aria-label="章节导航">
+      <div class="nav">
+        <a href="#what">是什么</a>
+        <a href="#surfaces">入口</a>
+        <a href="#quickstart">上手</a>
+        <a href="#capabilities">能力</a>
+        <a href="#templates">模板</a>
+        <a href="#cases">案例</a>
+        <a href="#limits">上限</a>
+        <a href="#safety">边界</a>
+        <a href="#advanced">进阶</a>
+        <a href="#homework">作业</a>
+        <a href="#sources">来源</a>
+      </div>
+    </nav>
+
+    <main>
+      <section class="section" id="what">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="label">01 / 先建立正确心智</span>
+              <h2>Codex 不是聊天机器人，而是可以被你监督的工作循环。</h2>
+            </div>
+            <p class="lead">
+              传统聊天是“你问，它答”。Codex 更像“你交代目标，它读取上下文，修改文件，运行命令，检查结果，再把证据交给你复核”。
+            </p>
+          </div>
+
+          <div class="grid three">
+            <article class="card accent-teal">
+              <h3>它能读</h3>
+              <p>它可以浏览项目文件、打开相关模块、理解命名约定、读取错误日志、总结调用链，也能结合你附上的截图、文档或网页资料。</p>
+            </article>
+            <article class="card accent-blue">
+              <h3>它能改</h3>
+              <p>它可以新增页面、修 bug、重构函数、写测试、补文档、改配置、生成数据处理脚本。关键是：让它保持小步、可审查。</p>
+            </article>
+            <article class="card accent-gold">
+              <h3>它能验</h3>
+              <p>它可以运行测试、lint、构建、脚本、命令行工具，也能用浏览器检查页面效果。真正的高质量来自“改完就验证”。</p>
+            </article>
+          </div>
+
+          <div class="callout" style="margin-top: 24px">
+            <strong>新手最重要的升级：</strong>
+            不要问“你能不能帮我做一个网站”。改成“请在当前项目中新增一个静态网页，包含这些章节，使用本地图片资源，完成后检查链接和移动端布局，并告诉我文件路径”。
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt" id="surfaces">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="label">02 / 选对入口</span>
+              <h2>同一个 Codex，不同入口适合不同工作。</h2>
+            </div>
+            <p>
+              你可以把这些入口理解成不同工作台：本地改文件用 CLI 或 App，读当前编辑器上下文用 IDE，后台并行任务用云任务，PR 处理用 GitHub 集成。
+            </p>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>入口</th>
+                  <th>最适合做什么</th>
+                  <th>新手怎么用</th>
+                  <th>注意点</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Codex App</td>
+                  <td>管理多个线程、查看 diff、做 review、用浏览器/应用工具、运行自动化。</td>
+                  <td>把项目文件夹作为 workspace 打开，先让 Codex 解释项目，再交给它一个小任务。</td>
+                  <td>长期任务要命名清楚，避免多个线程改同一批文件。</td>
+                </tr>
+                <tr>
+                  <td>Codex CLI</td>
+                  <td>在终端里读写代码、跑测试、用命令验证、保留命令行工作流。</td>
+                  <td>在项目根目录运行 <code>codex</code>，提示词里明确文件路径、命令和完成标准。</td>
+                  <td>本地权限更直接，改动前要看计划，改动后看 diff。</td>
+                </tr>
+                <tr>
+                  <td>IDE Extension</td>
+                  <td>围绕当前打开文件、选中代码、局部重构和解释代码。</td>
+                  <td>先打开相关文件，再问“解释选中代码如何工作”或“只修改这个组件”。</td>
+                  <td>IDE 会自动带入打开文件，但复杂任务仍要写清楚约束。</td>
+                </tr>
+                <tr>
+                  <td>Codex Cloud</td>
+                  <td>后台并行处理任务、从手机/网页发起任务、生成 PR。</td>
+                  <td>连接 GitHub 仓库，配置环境，然后把任务写得像 GitHub issue。</td>
+                  <td>云环境与本地可能不同，需要配置依赖、测试命令和网络权限。</td>
+                </tr>
+                <tr>
+                  <td>GitHub / PR</td>
+                  <td>处理 review comment、修 CI、解释 diff、生成 PR 修改。</td>
+                  <td>在 PR 分支上让 Codex “只处理这些 review comments，并保持范围最小”。</td>
+                  <td>合并前仍要人工复核业务逻辑、测试结果和敏感改动。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="quickstart">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="label">03 / 30 分钟上手</span>
+              <h2>第一次用，不要从大项目开始。先跑通一个闭环。</h2>
+            </div>
+            <p>
+              新手的目标不是立刻让 Codex 完成一整套产品，而是学会“交代任务、看计划、允许执行、验收结果、追问改进”。
+            </p>
+          </div>
+
+          <div class="steps">
+            <article class="step">
+              <div>
+                <h3>安装或打开 Codex</h3>
+                <p>CLI 可用 <code>npm i -g @openai/codex</code> 安装，然后在项目根目录运行 <code>codex</code>。如果你使用 Codex App，直接打开项目文件夹。</p>
+              </div>
+            </article>
+            <article class="step">
+              <div>
+                <h3>先让它读项目</h3>
+                <p>第一句不要急着让它改代码。先问：“请阅读这个项目的 README、配置和入口文件，用 10 条以内说明项目结构、运行方式、测试方式、最容易踩坑的地方。”</p>
+              </div>
+            </article>
+            <article class="step">
+              <div>
+                <h3>给一个小而完整的任务</h3>
+                <p>例如“新增一个文档页面”“给一个函数补测试”“修一个可复现 bug”。越小越容易验证，越适合建立信任。</p>
+              </div>
+            </article>
+            <article class="step">
+              <div>
+                <h3>要求它验证</h3>
+                <p>提示词里写明“完成后运行相关检查，并告诉我运行了什么、结果是什么、还有哪些风险”。没有验证的 AI 结果，只能算草稿。</p>
+              </div>
+            </article>
+            <article class="step">
+              <div>
+                <h3>看 diff 再决定</h3>
+                <p>把 Codex 的结果当作同事提交的变更。看它改了哪些文件、为什么改、测试是否覆盖，再继续让它调整。</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt" id="capabilities">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="label">04 / 能力地图</span>
+              <h2>Codex 到底能做什么？把它拆成 9 类任务。</h2>
+            </div>
+            <p>
+              它最擅长的是“有上下文、有文件、有工具、有验收标准”的任务。越像真实工程任务，越能发挥它的强项。
+            </p>
+          </div>
+
+          <figure class="figure">
+            <img src="./assets/capability-map.png" alt="Codex 能力地图抽象图，展示多个任务模块连接到同一个工作流。" />
+            <figcaption>能力地图：解释、实现、调试、测试、重构、文档、数据、界面、自动化，最终都应该落到可验证的交付物。</figcaption>
+          </figure>
+
+          <div class="grid three" style="margin-top: 24px">
+            <article class="card">
+              <h3>理解类</h3>
+              <p>解释陌生项目、画调用链、梳理数据库表、总结历史决策、把复杂错误日志翻译成人话。</p>
+            </article>
+            <article class="card">
+              <h3>实现类</h3>
+              <p>新增功能、页面、脚本、API、组件、CLI 命令、配置项。适合有清晰验收条件的需求。</p>
+            </article>
+            <article class="card">
+              <h3>修复类</h3>
+              <p>复现 bug、定位原因、最小修改、补回归测试、解释风险。最好给它复现步骤和错误输出。</p>
+            </article>
+            <article class="card">
+              <h3>质量类</h3>
+              <p>代码 review、性能检查、可访问性检查、测试缺口分析、CI 失败分析、迁移风险清单。</p>
+            </article>
+            <article class="card">
+              <h3>内容类</h3>
+              <p>README、教程、API 文档、发布说明、PPT、表格、报告、培训材料。要求它保留来源和版本。</p>
+            </article>
+            <article class="card">
+              <h3>系统类</h3>
+              <p>AGENTS.md、Skills、MCP、自动化、工作树、云环境配置，把一次经验变成长期能力。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="templates">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="label">05 / 提示词方法</span>
+              <h2>好提示词不是写长，而是把关键上下文放对位置。</h2>
+            </div>
+            <p>
+              官方最佳实践建议把目标、上下文、约束、完成标准写清楚。对新手来说，这比“高级 prompt 技巧”重要得多。
+            </p>
+          </div>
+
+          <figure class="figure">
+            <img src="./assets/prompt-anatomy.png" alt="提示词结构抽象图，四层文档对应目标、上下文、约束和完成标准。" />
+            <figcaption>提示词骨架：Goal 决定方向，Context 减少猜测，Constraints 控制风险，Done when 让结果可验收。</figcaption>
+          </figure>
+
+          <div class="grid two" style="margin-top: 24px">
+            <div class="prompt-box">
+              <div class="prompt-toolbar">
+                <span>通用任务模板</span>
+                <button class="copy" type="button" data-copy="prompt-basic">复制</button>
+              </div>
+              <pre id="prompt-basic"><code>目标：
+请在当前项目中完成 [具体任务]。
+
+上下文：
+- 重点查看：[文件/目录/错误日志/截图]
+- 参考现有实现：[模块或组件]
+- 背景：[为什么要做，用户是谁]
+
+约束：
+- 保持改动范围尽量小
+- 遵循项目现有风格
+- 不新增依赖，除非你先说明理由
+- 不修改无关文件
+
+完成标准：
+- 功能行为：[可观察结果]
+- 验证方式：[测试、构建、手动检查步骤]
+- 最后请总结：改了什么、如何验证、剩余风险</code></pre>
+            </div>
+
+            <div class="prompt-box">
+              <div class="prompt-toolbar">
+                <span>修 bug 模板</span>
+                <button class="copy" type="button" data-copy="prompt-bug">复制</button>
+              </div>
+              <pre id="prompt-bug"><code>Bug：
+[一句话描述异常行为]
+
+复现步骤：
+1. [启动命令或入口]
+2. [操作路径]
+3. [预期结果]
+4. [实际结果]
+
+线索：
+- 可能相关文件：[路径]
+- 错误输出：[粘贴关键日志]
+
+要求：
+- 先尝试复现或解释为什么无法复现
+- 找到根因后给最小修复
+- 如果可行，添加回归测试
+- 运行相关检查并汇报结果</code></pre>
+            </div>
+          </div>
+
+          <div class="grid two" style="margin-top: 18px">
+            <div class="prompt-box">
+              <div class="prompt-toolbar">
+                <span>代码解释模板</span>
+                <button class="copy" type="button" data-copy="prompt-explain">复制</button>
+              </div>
+              <pre id="prompt-explain"><code>请阅读 [文件/目录]，用新手能懂的方式解释：
+1. 这个模块负责什么
+2. 数据从哪里来，到哪里去
+3. 关键函数或类的职责
+4. 修改这里最容易破坏什么
+5. 如果我要新增 [需求]，应该从哪里开始
+
+请给出文件路径引用，不要只讲概念。</code></pre>
+            </div>
+
+            <div class="prompt-box">
+              <div class="prompt-toolbar">
+                <span>UI 原型模板</span>
+                <button class="copy" type="button" data-copy="prompt-ui">复制</button>
+              </div>
+              <pre id="prompt-ui"><code>请根据我提供的截图/描述实现一个可运行页面。
+
+要求：
+- 第一屏就是实际可用界面，不做营销落地页
+- 使用项目现有技术栈和设计风格
+- 桌面和手机都不能溢出或重叠
+- 图片、按钮、表单、空状态、错误状态都要考虑
+- 完成后启动或说明本地查看方式
+- 如果能截图验证，请截图检查布局</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt" id="cases">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="label">06 / 案例库</span>
+              <h2>从“问它”升级到“让它完成一段工作”。</h2>
+            </div>
+            <p>
+              下面的案例可以直接拿去试。每个案例都包含适用场景、你该给什么、Codex 应该交付什么。
+            </p>
+          </div>
+
+          <figure class="figure">
+            <img src="./assets/workflow-loop.png" alt="五步 Codex 工作流图，从描述任务到验证结果。" />
+            <figcaption>通用闭环：描述任务，提供上下文，限定约束，允许执行，验证结果。</figcaption>
+          </figure>
+
+          <div class="grid two" style="margin-top: 24px">
+            <article class="card accent-teal">
+              <h3>案例 1：看懂陌生项目</h3>
+              <p>适合刚接手仓库。把任务写成：“请先阅读 README、配置文件和主要入口，告诉我项目怎么运行、核心模块是什么、测试怎么跑、下一步我应该先学哪 3 个文件。”</p>
+              <p>验收方式：它必须给出文件路径、运行命令和学习顺序，而不是泛泛介绍。</p>
+            </article>
+            <article class="card accent-blue">
+              <h3>案例 2：修一个可复现 bug</h3>
+              <p>给 Codex 复现步骤、错误日志、你猜测相关的文件。让它先复现或定位，再做最小修复，最后跑检查。</p>
+              <p>验收方式：bug 不再复现，相关测试通过，Codex 能解释根因。</p>
+            </article>
+            <article class="card accent-gold">
+              <h3>案例 3：从截图做页面</h3>
+              <p>把截图拖给 Codex，再写明技术栈、路由、状态、交互和移动端要求。让它完成页面、启动 dev server、告诉你 URL。</p>
+              <p>验收方式：页面能打开，主要视觉结构一致，手机宽度不重叠。</p>
+            </article>
+            <article class="card accent-rose">
+              <h3>案例 4：处理 PR 反馈</h3>
+              <p>在 PR 分支上让 Codex 读取 review comments，逐条处理。提示它“只处理这些评论，保持范围最小，改完后总结每条评论如何解决”。</p>
+              <p>验收方式：每条评论都有对应变更或明确不处理理由，diff 可审查。</p>
+            </article>
+            <article class="card accent-green">
+              <h3>案例 5：把重复工作做成自动化</h3>
+              <p>例如每天总结最近 commits、每周扫描测试缺口、CI 失败时整理日志。先把流程做成 skill，再把稳定流程设成 automation。</p>
+              <p>验收方式：自动化只做可预测任务，输出进入 inbox 或明确归档。</p>
+            </article>
+            <article class="card accent-teal">
+              <h3>案例 6：本仓库的真实案例</h3>
+              <p>这个工作区有 <code>AGENTS.md</code>、<code>WORK_README.md</code>、<code>memory/</code> 和角色库。Codex 每次先读长期记忆，再做任务，最后把重要结果写回本地文件。</p>
+              <p>可复用方法：把项目规则写进 <code>AGENTS.md</code>，把长期上下文写进文件，让下一次 Codex 不从零开始。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section ink" id="limits">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="label">07 / 能力上限</span>
+              <h2>强大的地方，不是“一次答对”，而是能连续推进复杂任务。</h2>
+            </div>
+            <p>
+              GPT-5.5 在 Codex 中的价值体现在更长上下文、更强工具使用、更能处理模糊任务和更好的自检。你越会组织工作，它越像一个能放大的工程团队。
+            </p>
+          </div>
+
+          <div class="grid three">
+            <article class="card">
+              <h3>长程工程任务</h3>
+              <p>大型重构、迁移、修复杂 CI、跨模块功能、从设计到实现到测试的整段工作。关键是让它分阶段，每阶段有验收点。</p>
+            </article>
+            <article class="card">
+              <h3>并行任务</h3>
+              <p>用云任务、worktrees 或明确要求 subagents，把独立探索、代码审查、文档整理分开跑。不要让多个线程改同一文件。</p>
+            </article>
+            <article class="card">
+              <h3>跨工具工作</h3>
+              <p>通过 MCP、浏览器、文件系统、GitHub、Gmail、Netlify、表格和文档工具，Codex 可以把代码任务扩展到真实工作流。</p>
+            </article>
+            <article class="card">
+              <h3>知识工作</h3>
+              <p>把散乱材料整理成方案、报告、PPT、表格模型、培训课件。适合要求它保留来源、说明假设、输出可编辑文件。</p>
+            </article>
+            <article class="card">
+              <h3>持续维护</h3>
+              <p>用 automations 做例行扫描、总结、提醒、CI 观察、release notes 草稿。稳定重复的工作最适合自动化。</p>
+            </article>
+            <article class="card">
+              <h3>个人能力放大</h3>
+              <p>对小白来说，上限不在“懂多少语法”，而在能否把目标拆清楚、给足上下文、敢于让 Codex 验证和迭代。</p>
+            </article>
+          </div>
+
+          <div class="callout" style="margin-top: 24px">
+            <strong>判断任务是否适合交给 Codex：</strong>
+            如果你能说清楚“输入是什么、不能碰什么、完成后怎么验收”，它通常就适合。如果你连目标都还模糊，先让 Codex 访谈你、帮你写计划。
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="safety">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="label">08 / 边界与风险</span>
+              <h2>越强的代理，越需要清晰边界。</h2>
+            </div>
+            <p>
+              Codex 可以行动，所以你要像管理一个能接触代码和工具的同事一样管理它：权限、审查、网络、秘密、业务判断都要有边界。
+            </p>
+          </div>
+
+          <div class="grid two">
+            <article class="card accent-rose">
+              <h3>不要让它盲目联网</h3>
+              <p>官方文档提醒：云任务默认在 agent 阶段关闭互联网访问。开启后要防范提示注入、代码或秘密外泄、恶意依赖、许可证风险。只允许必要域名和必要 HTTP 方法。</p>
+            </article>
+            <article class="card accent-gold">
+              <h3>不要把秘密交给 agent 阶段</h3>
+              <p>云环境里的 secrets 通常只用于 setup script，之后会从 agent 阶段移除。你也应该避免把 API key、客户数据、密码直接贴进提示词。</p>
+            </article>
+            <article class="card accent-blue">
+              <h3>不要跳过人工 review</h3>
+              <p>Codex 可以写出看似合理的代码，但业务约束、隐含需求、合规风险仍需要你审查。合并前看 diff、跑测试、检查边界条件。</p>
+            </article>
+            <article class="card accent-green">
+              <h3>不要一次交给它所有事</h3>
+              <p>任务太大时，先让它写计划。确认计划后分段执行。每段结束都要求它报告改动、验证、风险和下一步。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt" id="advanced">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="label">09 / 进阶系统化</span>
+              <h2>真正的高手，不是每次写神级提示词，而是搭建工作系统。</h2>
+            </div>
+            <p>
+              当你开始反复做类似任务，就该把经验沉淀成 AGENTS.md、Skills、MCP、Automations 和本地记忆。这样 Codex 会越来越懂你的项目。
+            </p>
+          </div>
+
+          <figure class="figure">
+            <img src="./assets/automation-system.png" alt="Codex 自动化系统抽象图，展示计划任务、技能、工作流和收件箱。" />
+            <figcaption>系统化路线：规则提供边界，Skills 提供方法，MCP 提供工具，Automations 提供节奏，本地记忆提供连续性。</figcaption>
+          </figure>
+
+          <div class="timeline" style="margin-top: 24px">
+            <div class="timeline-item">
+              <strong>AGENTS.md</strong>
+              <div>写项目规则：如何运行、如何测试、命名约定、业务禁区、输出偏好。本仓库已经用它规定了启动顺序和记忆规则。</div>
+            </div>
+            <div class="timeline-item">
+              <strong>Skills</strong>
+              <div>把可复用方法打包：比如写文档、修 CI、做图像、处理 Gmail、部署 Netlify。任务匹配时 Codex 会读取具体说明。</div>
+            </div>
+            <div class="timeline-item">
+              <strong>MCP</strong>
+              <div>把外部系统接进来：文档、数据库、设计稿、GitHub、邮件、内部工具。MCP 解决的是“Codex 能看到和调用什么”。</div>
+            </div>
+            <div class="timeline-item">
+              <strong>Subagents</strong>
+              <div>把并行子任务拆出去：一个查安全，一个查性能，一个写实现，一个做验证。只在任务真的能并行时使用。</div>
+            </div>
+            <div class="timeline-item">
+              <strong>Automations</strong>
+              <div>把稳定重复任务排程：提交总结、CI 观察、release notes、测试缺口、定期清理。方法不稳定前，先做成 skill。</div>
+            </div>
+            <div class="timeline-item">
+              <strong>Local Memory</strong>
+              <div>把长期规则、偏好、任务状态写进文件。这样换账号、换机器、换会话后，Codex 仍然可以从 durable memory 接上。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="practice">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="label">10 / 最佳实践清单</span>
+              <h2>把这些习惯固定下来，Codex 的质量会明显上一个台阶。</h2>
+            </div>
+            <p>
+              下面这份清单适合每次开新任务前扫一遍。你越稳定，Codex 越稳定。
+            </p>
+          </div>
+
+          <div class="grid four">
+            <article class="card">
+              <h3>先读再改</h3>
+              <p>让 Codex 先阅读相关文件并复述理解。它说得出边界，再让它动手。</p>
+            </article>
+            <article class="card">
+              <h3>小步提交</h3>
+              <p>一个任务只解决一个问题。大任务拆阶段，避免一次 diff 太大。</p>
+            </article>
+            <article class="card">
+              <h3>明确禁区</h3>
+              <p>写清楚不改 API、不加依赖、不动数据结构、不碰无关文件。</p>
+            </article>
+            <article class="card">
+              <h3>要求验证</h3>
+              <p>每次完成都问：跑了什么检查，结果如何，没跑什么，为什么。</p>
+            </article>
+            <article class="card">
+              <h3>看 diff</h3>
+              <p>不要只看最终回答。看文件改动、行级变更和测试覆盖。</p>
+            </article>
+            <article class="card">
+              <h3>保留证据</h3>
+              <p>让它把命令、输出、来源、假设写进工作日志或 PR 描述。</p>
+            </article>
+            <article class="card">
+              <h3>沉淀规则</h3>
+              <p>重复提醒三次的事，写进 AGENTS.md 或 Skill。</p>
+            </article>
+            <article class="card">
+              <h3>定期复盘</h3>
+              <p>每周让 Codex 总结哪些提示词有效、哪些错误重复出现。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt" id="homework">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="label">11 / 作业</span>
+              <h2>7 天训练营：每天 30 到 60 分钟。</h2>
+            </div>
+            <p>
+              目标不是背概念，而是练出“会交代、会监督、会验收”的手感。每项作业都可以在这个仓库或你自己的项目里做。
+            </p>
+          </div>
+
+          <div class="timeline">
+            <div class="timeline-item">
+              <strong>Day 1</strong>
+              <div>让 Codex 解释一个项目。交付物：项目地图、运行命令、测试命令、最重要的 5 个文件。</div>
+            </div>
+            <div class="timeline-item">
+              <strong>Day 2</strong>
+              <div>让 Codex 修改一处文档或 README。交付物：可读的说明、改动摘要、验证方式。</div>
+            </div>
+            <div class="timeline-item">
+              <strong>Day 3</strong>
+              <div>让 Codex 给一个函数或脚本补测试。交付物：新增测试、测试通过结果、覆盖了哪些边界。</div>
+            </div>
+            <div class="timeline-item">
+              <strong>Day 4</strong>
+              <div>让 Codex 修一个你能复现的小 bug。交付物：根因说明、最小修复、回归检查。</div>
+            </div>
+            <div class="timeline-item">
+              <strong>Day 5</strong>
+              <div>让 Codex 做一个小网页或工具界面。交付物：本地可打开页面、图片资源、移动端检查。</div>
+            </div>
+            <div class="timeline-item">
+              <strong>Day 6</strong>
+              <div>写一份项目级 AGENTS.md 或完善现有 AGENTS.md。交付物：启动顺序、测试规则、禁区、输出偏好。</div>
+            </div>
+            <div class="timeline-item">
+              <strong>Day 7</strong>
+              <div>把一个重复任务设计成 Skill 或 Automation 草案。交付物：触发条件、步骤、输入输出、风险边界。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="faq">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="label">12 / 常见问题</span>
+              <h2>新手最容易卡住的地方。</h2>
+            </div>
+            <p>如果你不知道下一句怎么说，可以直接把问题丢给 Codex，让它先问你问题。</p>
+          </div>
+
+          <details open>
+            <summary>我完全不懂代码，也能用吗？</summary>
+            <p>能，但先从解释、文档、简单页面、脚本运行开始。涉及支付、权限、数据迁移、生产发布时，需要懂业务的人和懂技术的人一起 review。</p>
+          </details>
+          <details>
+            <summary>它会不会乱改我的文件？</summary>
+            <p>有可能，所以要使用 Git、看 diff、设置 sandbox/approval、明确“不要动无关文件”。让它先计划，再改动，再验证。</p>
+          </details>
+          <details>
+            <summary>什么时候用 Plan mode？</summary>
+            <p>需求模糊、改动范围大、你不确定文件在哪里、或影响生产逻辑时，先让 Codex 进入计划模式，收集上下文和提问，再执行。</p>
+          </details>
+          <details>
+            <summary>什么时候用云任务？</summary>
+            <p>当任务可以后台跑、可以并行、或你想从另一台设备委托工作时。云任务要先配置环境、依赖、测试命令和网络权限。</p>
+          </details>
+          <details>
+            <summary>怎么判断结果好不好？</summary>
+            <p>看四件事：是否满足目标，是否遵守约束，是否有验证证据，是否容易 review。没有证据的“完成了”，只能算未验收。</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="section alt" id="sources">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="label">资料来源</span>
+              <h2>官方依据与本地案例。</h2>
+            </div>
+            <p>
+              这份网页以 OpenAI 官方资料为当前能力依据，并结合本仓库的本地长期记忆系统作为实操案例。检索日期：2026-04-29。
+            </p>
+          </div>
+
+          <ul class="source-list">
+            <li><a href="https://developers.openai.com/codex/cloud" target="_blank" rel="noreferrer">OpenAI Codex web / cloud overview</a></li>
+            <li><a href="https://developers.openai.com/codex/cli" target="_blank" rel="noreferrer">OpenAI Codex CLI docs</a></li>
+            <li><a href="https://developers.openai.com/codex/prompting" target="_blank" rel="noreferrer">OpenAI Codex prompting docs</a></li>
+            <li><a href="https://developers.openai.com/codex/learn/best-practices" target="_blank" rel="noreferrer">OpenAI Codex best practices</a></li>
+            <li><a href="https://developers.openai.com/codex/guides/agents-md" target="_blank" rel="noreferrer">OpenAI AGENTS.md guide</a></li>
+            <li><a href="https://developers.openai.com/codex/cloud/environments" target="_blank" rel="noreferrer">OpenAI Codex cloud environments</a></li>
+            <li><a href="https://developers.openai.com/codex/cloud/internet-access" target="_blank" rel="noreferrer">OpenAI Codex internet access security notes</a></li>
+            <li><a href="https://developers.openai.com/codex/subagents" target="_blank" rel="noreferrer">OpenAI Codex subagents</a></li>
+            <li><a href="https://developers.openai.com/codex/skills" target="_blank" rel="noreferrer">OpenAI Codex skills</a></li>
+            <li><a href="https://developers.openai.com/codex/app/automations" target="_blank" rel="noreferrer">OpenAI Codex automations</a></li>
+            <li><a href="https://developers.openai.com/codex/app/review" target="_blank" rel="noreferrer">OpenAI Codex review pane</a></li>
+            <li><a href="https://openai.com/index/introducing-gpt-5-5/" target="_blank" rel="noreferrer">OpenAI Introducing GPT-5.5</a></li>
+            <li>本地案例：<code>/Users/next/WC/work/AGENTS.md</code>、<code>/Users/next/WC/work/WORK_README.md</code>、<code>/Users/next/WC/work/memory/</code></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>本页可作为单文件静态网页分享，配图位于 <code>docs/codex-55-guide/assets/</code>。打开 <code>index.html</code> 即可阅读。</p>
+      </div>
+    </footer>
+
+    <script>
+      const copyButtons = document.querySelectorAll("[data-copy]");
+      copyButtons.forEach((button) => {
+        button.addEventListener("click", async () => {
+          const id = button.getAttribute("data-copy");
+          const target = document.getElementById(id);
+          if (!target) return;
+          const text = target.innerText;
+          try {
+            await navigator.clipboard.writeText(text);
+            const original = button.textContent;
+            button.textContent = "已复制";
+            setTimeout(() => {
+              button.textContent = original;
+            }, 1400);
+          } catch {
+            button.textContent = "复制失败";
+          }
+        });
+      });
+
+      const navLinks = Array.from(document.querySelectorAll(".nav a"));
+      const sections = navLinks
+        .map((link) => document.querySelector(link.getAttribute("href")))
+        .filter(Boolean);
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+          if (!visible) return;
+          navLinks.forEach((link) => {
+            link.classList.toggle("active", link.getAttribute("href") === `#${visible.target.id}`);
+          });
+        },
+        { rootMargin: "-20% 0px -65% 0px", threshold: [0.05, 0.25, 0.5] }
+      );
+
+      sections.forEach((section) => observer.observe(section));
+    </script>
+  </body>
+</html>
